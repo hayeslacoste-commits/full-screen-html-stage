@@ -36,4 +36,6 @@ export const gameLibrary: readonly LibraryGame[] = [
   { id: "heist", title: "Hei$t", fileName: "heist.html", url: "/games/heist.html", kind: "html" },
   { id: "mine", title: "Minecraft", fileName: "mine.html", url: "/games/mine.html", kind: "html" },
   { id: "park", title: "Parking Fury", fileName: "parking.html", url: "/games/parking.html", kind: "html" },
+  { id: "horrible-mechanic-2", title: "Horrible Mechanic", fileName: "horrible-mechanic-2.html", url: "https://effervescent-pastelito-e581c2.netlify.app/", kind: "html" },
+
 ];
