@@ -36,5 +36,5 @@ export const gameLibrary: readonly LibraryGame[] = [
   { id: "heist", title: "Hei$t", fileName: "heist.html", url: "/games/heist.html", kind: "html" },
   { id: "mine", title: "Minecraft", fileName: "mine.html", url: "/games/mine.html", kind: "html" },
   { id: "park", title: "Parking Fury", fileName: "parking.html", url: "/games/parking.html", kind: "html" },
-  { id: "horrible-mechanic-2", title: "Horrible Mechanic 2", fileName: "horrible-mechanic-2.html", url: "/games/horrible-mechanic-2.html", kind: "html" },
+  { id: "horrible-mechanic-2", title: "Horrible Mechanic 2", fileName: "index.html", url: "/games/horrible-mechanic-2/Horrible-Mechanic-main/index.html", kind: "html" },
 ];
