@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <base href="https://vercel.app">
+    <base href="https://jsdelivr.net">
     <title>Unity WebGL Player | Horrible Mechanic 2</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
@@ -97,7 +97,7 @@
         });
       };
       script.onerror = () => {
-        unityShowBanner("Failed to load " + loaderUrl + ". Check your <base> URL and make sure the file is renamed without spaces.", "error");
+        unityShowBanner("Failed to load " + loaderUrl + ". Make sure the files inside build/ are renamed to game-unity.*", "error");
       };
       document.body.appendChild(script);
     </script>
