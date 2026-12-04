@@ -3,76 +3,155 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity WebGL Player | Horrible Mechanic 2</title>
+    <title>Horrible Mechanic 2</title>
     <link rel="shortcut icon" href="/games/horrible-mechanic-2/Horrible-Mechanic-main/TemplateData/favicon.ico">
-    <link rel="stylesheet" href="/games/horrible-mechanic-2/Horrible-Mechanic-main/TemplateData/style.css">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #unity-container {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #000;
+      }
+      #unity-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #000;
+      }
+
+      /* Custom Splash / Loading Overlay */
+      #custom-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        /* Optional: replace url(...) below with a screenshot of your game */
+        background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        background-size: cover;
+        background-position: center;
+        color: #fff;
+        transition: opacity 0.5s ease;
+      }
+      #custom-splash::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: -1;
+      }
+      .unity-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+      .made-with {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 5px;
+        color: #e5e5e5;
+      }
+      .unity-wordmark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: -1px;
+      }
+      .game-title {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      }
+      .loading-track {
+        width: 280px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .loading-fill {
+        width: 0%;
+        height: 100%;
+        background: #ffffff;
+        border-radius: 999px;
+        transition: width 0.15s ease;
+      }
+      .loading-text {
+        margin-top: 10px;
+        font-size: 12px;
+        letter-spacing: 3px;
+        color: rgba(255, 255, 255, 0.75);
+      }
+    </style>
   </head>
-  <body style="margin:0; background:#231F20; color:white; font-family:monospace;">
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width="576" height="360" style="width:960px; height:600px; background:#231F20;"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+  <body>
+    <div id="unity-container">
+      <!-- Internal resolution stays 576x360 for smooth Chromebook FPS, scaled 100% full screen via CSS -->
+      <canvas id="unity-canvas" width="576" height="360"></canvas>
+    </div>
+
+    <!-- Official-style "MADE WITH Unity" + Game Background Loading Screen -->
+    <div id="custom-splash">
+      <div class="unity-badge">
+        <div class="made-with">MADE WITH</div>
+        <div class="unity-wordmark">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="white">
+            <path d="M20.8 8.6L16.4 1l-8.8 2.3L6.3 5.5H3.7L1 10.2l2.7 4.7h2.6l1.3 2.2 8.8 2.3 4.4-7.6-1.3-2.2 1.3-1zm-4.5-5.1l2.8 4.8h-5.6l-2.8-4.8 5.6 0zm-11.2 6.7l2.8-4.8 2.8 4.8-2.8 4.8-2.8-4.8zm5.6 6.7l2.8-4.8h5.6l-2.8 4.8-5.6 0z"/>
+          </svg>
+          <span>unity</span>
         </div>
       </div>
-      <div id="unity-warning"></div>
-      <div id="unity-footer">
-        <div id="unity-webgl-logo"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Horrible Mechanic 2</div>
+
+      <div class="game-title">Horrible Mechanic 2</div>
+
+      <div class="loading-track">
+        <div id="loading-fill" class="loading-fill"></div>
       </div>
+      <div id="loading-text" class="loading-text">LOADING 0%</div>
     </div>
+
     <script>
-      var debugLog = document.getElementById("debug-log");
-      function log(msg) {
-        debugLog.innerHTML += msg + "<br>";
-      }
-
-      window.onerror = function(msg, url, line) {
-        log("<span style='color:#ff6b6b'>JS Error: " + msg + " (line " + line + ")</span>");
-      };
-
       var baseUrl = "/games/horrible-mechanic-2/Horrible-Mechanic-main";
       var buildUrl = baseUrl + "/build";
-      var loaderUrl = buildUrl + "/game%20unity.loader.js";
-      var frameworkUrl = buildUrl + "/game%20unity.framework.js";
-      var codeUrl = buildUrl + "/game%20unity.wasm";
-      var dataUrl = buildUrl + "/game%20unity.data";
 
-      async function checkUrl(label, url) {
-        try {
-          var res = await fetch(url, { method: "HEAD" });
-          log(label + ": <span style='color:" + (res.ok ? "#51cf66" : "#ff6b6b") + "'>" + res.status + " " + res.statusText + "</span>");
-        } catch (e) {
-          log(label + ": <span style='color:#ff6b6b'>ERROR (" + e.message + ")</span>");
-        }
-      }
-
-      (async () => {
-        await checkUrl("loader.js", loaderUrl);
-        await checkUrl("framework.js", frameworkUrl);
-        await checkUrl("game unity.wasm", codeUrl);
-        await checkUrl("game unity.data", dataUrl);
-      })();
-
-      var container = document.querySelector("#unity-container");
       var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var splash = document.querySelector("#custom-splash");
+      var loadingFill = document.querySelector("#loading-fill");
+      var loadingText = document.querySelector("#loading-text");
 
       var config = {
-        dataUrl: dataUrl,
-        frameworkUrl: frameworkUrl,
-        codeUrl: codeUrl,
+        dataUrl: buildUrl + "/game%20unity.data",
+        frameworkUrl: buildUrl + "/game%20unity.framework.js",
+        codeUrl: buildUrl + "/game%20unity.wasm",
         streamingAssetsUrl: baseUrl + "/StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
         productVersion: "1.0",
         devicePixelRatio: 1,
         matchWebGLToCanvasSize: false,
-                webglContextAttributes: {
+        webglContextAttributes: {
           powerPreference: "high-performance",
           antialias: false,
           desynchronized: true,
@@ -80,24 +159,22 @@
         }
       };
 
-      loadingBar.style.display = "block";
-
       var script = document.createElement("script");
-      script.src = loaderUrl;
+      script.src = buildUrl + "/game%20unity.loader.js";
       script.onload = () => {
-        log("Starting Unity...");
         createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
+          var pct = Math.round(progress * 100);
+          loadingFill.style.width = pct + "%";
+          loadingText.textContent = "LOADING " + pct + "%";
         }).then((unityInstance) => {
-          log("<span style='color:#51cf66'>Unity loaded!</span>");
-          debugLog.style.display = "none";
-          loadingBar.style.display = "none";
-          fullscreenButton.onclick = () => unityInstance.SetFullscreen(1);
+          splash.style.opacity = "0";
+          setTimeout(() => {
+            splash.style.display = "none";
+          }, 500);
         }).catch((message) => {
-          log("<span style='color:#ff6b6b'>Unity Catch: " + message + "</span>");
+          loadingText.textContent = "ERROR: " + message;
         });
       };
-      script.onerror = () => log("<span style='color:#ff6b6b'>Failed to load loader.js</span>");
       document.body.appendChild(script);
     </script>
   </body>
