@@ -3,25 +3,24 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <base href="https://jsdelivr.net">
     <title>Unity WebGL Player | Horrible Mechanic 2</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="shortcut icon" href="https://jsdelivr.net">
+    <link rel="stylesheet" href="https://jsdelivr.net">
   </head>
-  <body>
+  <body style="margin:0; background:#231F20;">
     <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600></canvas>
+      <canvas id="unity-canvas" width=960 height=600 style="width:960px; height:600px; background:#231F20;"></canvas>
       <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
           <div id="unity-progress-bar-full"></div>
         </div>
       </div>
-      <div id="unity-warning"> </div>
+      <div id="unity-warning"></div>
       <div id="unity-footer">
         <div id="unity-webgl-logo"></div>
         <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Horrible Mechanic 2</div>
+        <div id="unity-build-title" style="color:white;">Horrible Mechanic 2</div>
       </div>
     </div>
     <script>
@@ -39,9 +38,9 @@
         var div = document.createElement('div');
         div.innerHTML = msg;
         warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        if (type == 'error') div.style = 'background: red; color: white; padding: 10px; font-family: sans-serif;';
         else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          if (type == 'warning') div.style = 'background: yellow; color: black; padding: 10px; font-family: sans-serif;';
           setTimeout(function() {
             warningBanner.removeChild(div);
             updateBannerVisibility();
@@ -50,17 +49,16 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "build";
+      var baseUrl = "https://jsdelivr.net";
+      var buildUrl = baseUrl + "/build";
       var loaderUrl = buildUrl + "/game%20unity.loader.js";
-      var proxyHost = "corsproxy" + "." + "io";
-      var proxyPath = "/?";
       var githubFile = "https://github.com";
 
       var config = {
-        dataUrl: "https://" + proxyHost + proxyPath + encodeURIComponent(githubFile),
+        dataUrl: "https://corsproxy.io?" + encodeURIComponent(githubFile),
         frameworkUrl: buildUrl + "/game%20unity.framework.js",
         codeUrl: buildUrl + "/game%20unity.wasm",
-        streamingAssetsUrl: "StreamingAssets",
+        streamingAssetsUrl: baseUrl + "/StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
         productVersion: "1.0",
@@ -85,6 +83,10 @@
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
+        if (typeof createUnityInstance !== "function") {
+          unityShowBanner("Loader ran, but createUnityInstance is missing.", "error");
+          return;
+        }
         createUnityInstance(canvas, config, (progress) => {
           progressBarFull.style.width = 100 * progress + "%";
         }).then((unityInstance) => {
@@ -93,7 +95,7 @@
             unityInstance.SetFullscreen(1);
           };
         }).catch((message) => {
-          alert(message);
+          unityShowBanner("Unity Error: " + message, "error");
         });
       };
       script.onerror = () => {
