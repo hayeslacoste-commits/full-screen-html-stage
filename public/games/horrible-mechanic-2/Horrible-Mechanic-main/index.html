@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <base href="https://vercel.app">
     <title>Unity WebGL Player | Horrible Mechanic 2</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
@@ -31,12 +32,6 @@
       var fullscreenButton = document.querySelector("#unity-fullscreen-button");
       var warningBanner = document.querySelector("#unity-warning");
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
       function unityShowBanner(msg, type) {
         function updateBannerVisibility() {
           warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
@@ -56,14 +51,15 @@
       }
 
       var buildUrl = "build";
-      var loaderUrl = buildUrl + "/game unity.loader.js";
-            var proxyHost = "corsproxy" + "." + "io";
+      var loaderUrl = buildUrl + "/game-unity.loader.js";
+      var proxyHost = "corsproxy" + "." + "io";
       var proxyPath = "/?";
-      var githubFile = "https://github.com/hayeslacoste-commits/Horrible-Mechanic/releases/download/67/game.unity.data";
+      var githubFile = "https://github.com";
+
       var config = {
-        dataUrl: "https://" + proxyHost + proxyPath + githubFile,
-                frameworkUrl: buildUrl + "/game unity.framework.js",
-        codeUrl: buildUrl + "/game unity.wasm",
+        dataUrl: "https://" + proxyHost + proxyPath + encodeURIComponent(githubFile),
+        frameworkUrl: buildUrl + "/game-unity.framework.js",
+        codeUrl: buildUrl + "/game-unity.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
@@ -72,23 +68,16 @@
         devicePixelRatio: 1,
       };
 
-      // By default Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
       config.matchWebGLToCanvasSize = false;
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
         container.className = "unity-mobile";
-        // Avoid draining fillrate performance on mobile devices,
-        // and default/override low DPI mode on mobile browsers.
         config.devicePixelRatio = 1;
         unityShowBanner('WebGL builds are not supported on mobile devices.');
       } else {
         canvas.style.width = "960px";
         canvas.style.height = "600px";
-         canvas.width = 768;
+        canvas.width = 768;
         canvas.height = 480;
       }
       loadingBar.style.display = "block";
@@ -106,6 +95,9 @@
         }).catch((message) => {
           alert(message);
         });
+      };
+      script.onerror = () => {
+        unityShowBanner("Failed to load " + loaderUrl + ". Check your <base> URL and make sure the file is renamed without spaces.", "error");
       };
       document.body.appendChild(script);
     </script>
