@@ -51,15 +51,15 @@
       }
 
       var buildUrl = "build";
-      var loaderUrl = buildUrl + "/game-unity.loader.js";
+      var loaderUrl = buildUrl + "/game%20unity.loader.js";
       var proxyHost = "corsproxy" + "." + "io";
       var proxyPath = "/?";
       var githubFile = "https://github.com";
 
       var config = {
         dataUrl: "https://" + proxyHost + proxyPath + encodeURIComponent(githubFile),
-        frameworkUrl: buildUrl + "/game-unity.framework.js",
-        codeUrl: buildUrl + "/game-unity.wasm",
+        frameworkUrl: buildUrl + "/game%20unity.framework.js",
+        codeUrl: buildUrl + "/game%20unity.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
@@ -97,7 +97,7 @@
         });
       };
       script.onerror = () => {
-        unityShowBanner("Failed to load " + loaderUrl + ". Make sure the files inside build/ are renamed to game-unity.*", "error");
+        unityShowBanner("Failed to load " + loaderUrl, "error");
       };
       document.body.appendChild(script);
     </script>
