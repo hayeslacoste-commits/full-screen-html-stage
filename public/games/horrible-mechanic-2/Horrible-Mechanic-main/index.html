@@ -30,6 +30,8 @@
         height: 100%;
         display: block;
         background: #000;
+        image-rendering: optimizeSpeed;
+        image-rendering: pixelated;
       }
 
       /* Custom Splash / Loading Overlay */
@@ -159,6 +161,22 @@
         }
       };
 
+          (function() {
+        var targetFPS = 30;
+        var interval = 1000 / targetFPS;
+        var lastTime = 0;
+        var origRAF = window.requestAnimationFrame;
+        window.requestAnimationFrame = function(callback) {
+          return origRAF(function(now) {
+            if (now - lastTime >= interval) {
+              lastTime = now - ((now - lastTime) % interval);
+              callback(now);
+            } else {
+              window.requestAnimationFrame(callback);
+            }
+          });
+        };
+      })(); 
       var script = document.createElement("script");
       script.src = buildUrl + "/game%20unity.loader.js";
       script.onload = () => {
