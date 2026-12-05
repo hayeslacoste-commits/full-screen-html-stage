@@ -30,8 +30,6 @@
         height: 100%;
         display: block;
         background: #000;
-        image-rendering: optimizeSpeed;
-        image-rendering: pixelated;
       }
 
       /* Custom Splash / Loading Overlay */
@@ -43,10 +41,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        /* Optional: replace url(...) below with a screenshot of your game */
-        background: url("/games/horrible-mechanic-2/Horrible-Mechanic-main/TemplateData/loading-bg.jpg") center/cover no-repeat;
-        background-size: cover;
-        background-position: center;
+        /* Uses your uploaded loading-bg.jpg (falls back to dark gradient if missing) */
+        background: url("/games/horrible-mechanic-2/Horrible-Mechanic-main/TemplateData/loading-bg.jpg") center/cover no-repeat,
+                    radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
         color: #fff;
         transition: opacity 0.5s ease;
       }
@@ -144,15 +141,15 @@
       var loadingText = document.querySelector("#loading-text");
 
       var config = {
-        dataUrl: buildUrl + "/game%20unity.data",
-             devicePixelRatio: 0.6,
-     matchWebGLToCanvasSize: true,
-        frameworkUrl: buildUrl + "/game%20unity.framework.js",
-        codeUrl: buildUrl + "/game%20unity.wasm",
+        dataUrl: buildUrl + "/game%20unity.data.gz",
+        frameworkUrl: buildUrl + "/game%20unity.framework.js.gz",
+        codeUrl: buildUrl + "/game%20unity.wasm.gz",
         streamingAssetsUrl: baseUrl + "/StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
         productVersion: "1.0",
+        devicePixelRatio: 1,
+        matchWebGLToCanvasSize: false,
         webglContextAttributes: {
           powerPreference: "high-performance",
           antialias: false,
@@ -160,7 +157,7 @@
           preserveDrawingBuffer: false
         }
       };
-      
+
       var script = document.createElement("script");
       script.src = buildUrl + "/game%20unity.loader.js";
       script.onload = () => {
