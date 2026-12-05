@@ -145,14 +145,14 @@
 
       var config = {
         dataUrl: buildUrl + "/game%20unity.data",
+             devicePixelRatio: 0.6,
+     matchWebGLToCanvasSize: true,
         frameworkUrl: buildUrl + "/game%20unity.framework.js",
         codeUrl: buildUrl + "/game%20unity.wasm",
         streamingAssetsUrl: baseUrl + "/StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Horrible Mechanic 2",
         productVersion: "1.0",
-        devicePixelRatio: 1,
-        matchWebGLToCanvasSize: false,
         webglContextAttributes: {
           powerPreference: "high-performance",
           antialias: false,
