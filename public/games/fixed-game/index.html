@@ -42,17 +42,8 @@
         align-items: center;
         justify-content: center;
         background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
-        background-size: cover;
-        background-position: center;
         color: #fff;
         transition: opacity 0.5s ease;
-      }
-      #custom-splash::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.55);
-        z-index: -1;
       }
       .unity-badge {
         display: flex;
@@ -138,41 +129,102 @@
       var loadingFill = document.querySelector("#loading-fill");
       var loadingText = document.querySelector("#loading-text");
 
-      var config = {
-        dataUrl: buildUrl + "/game%20unityfix.data",
-        frameworkUrl: buildUrl + "/game%20unityfix.framework.js",
-        codeUrl: buildUrl + "/game%20unityfix.wasm",
-        streamingAssetsUrl: baseUrl + "/StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "Horrible Mechanic 2",
-        productVersion: "1.0",
-        devicePixelRatio: 1,
-        matchWebGLToCanvasSize: false,
-        webglContextAttributes: {
-          powerPreference: "high-performance",
-          antialias: false,
-          desynchronized: true,
-          preserveDrawingBuffer: false
-        }
-      };
+      var currentPct = 0;
+      function setProgress(pct, label) {
+        pct = Math.max(currentPct, Math.min(100, Math.round(pct)));
+        currentPct = pct;
+        loadingFill.style.width = pct + "%";
+        loadingText.textContent = label || ("LOADING " + pct + "%");
+      }
 
-      var script = document.createElement("script");
-      script.src = buildUrl + "/game%20unityfix.loader.js";
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          var pct = Math.round(progress * 100);
-          loadingFill.style.width = pct + "%";
-          loadingText.textContent = "LOADING " + pct + "%";
-        }).then((unityInstance) => {
-          splash.style.opacity = "0";
-          setTimeout(() => {
-            splash.style.display = "none";
-          }, 500);
-        }).catch((message) => {
-          loadingText.textContent = "ERROR: " + message;
-        });
-      };
-      document.body.appendChild(script);
+      async function fetchWithProgress(url, startPct, endPct, fallbackBytes) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to load " + url + " (" + res.status + ")");
+        const total = Number(res.headers.get("Content-Length")) || fallbackBytes;
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          const ratio = Math.min(0.98, loaded / total);
+          setProgress(startPct + ratio * (endPct - startPct));
+        }
+
+        setProgress(endPct);
+        return URL.createObjectURL(new Blob(chunks));
+      }
+
+      async function startGame() {
+        try {
+          setProgress(2);
+
+          // Download .wasm (2% -> 25%) and .data (25% -> 85%) with real byte progress
+          const [wasmBlobUrl, dataBlobUrl] = await Promise.all([
+            fetchWithProgress(buildUrl + "/game%20unityfix.wasm", 2, 25, 25 * 1024 * 1024),
+            fetchWithProgress(buildUrl + "/game%20unityfix.data", 25, 85, 76 * 1024 * 1024)
+          ]);
+
+          // Smoothly creep 85% -> 98% while Unity compiles WebAssembly & initializes
+          var initTimer = setInterval(() => {
+            if (currentPct < 98) {
+              setProgress(currentPct + 1, "STARTING " + (currentPct + 1) + "%");
+            }
+          }, 350);
+
+          var config = {
+            dataUrl: dataBlobUrl,
+            frameworkUrl: buildUrl + "/game%20unityfix.framework.js",
+            codeUrl: wasmBlobUrl,
+            streamingAssetsUrl: baseUrl + "/StreamingAssets",
+            companyName: "DefaultCompany",
+            productName: "Horrible Mechanic 2",
+            productVersion: "1.0",
+            devicePixelRatio: 1,
+            matchWebGLToCanvasSize: false,
+            webglContextAttributes: {
+              powerPreference: "high-performance",
+              antialias: false,
+              desynchronized: true,
+              preserveDrawingBuffer: false
+            }
+          };
+
+          var script = document.createElement("script");
+          script.src = buildUrl + "/game%20unityfix.loader.js";
+          script.onload = () => {
+            createUnityInstance(canvas, config, (progress) => {
+              setProgress(85 + progress * 15);
+            }).then(() => {
+              clearInterval(initTimer);
+              setProgress(100, "LOADING 100%");
+              URL.revokeObjectURL(wasmBlobUrl);
+              URL.revokeObjectURL(dataBlobUrl);
+              setTimeout(() => {
+                splash.style.opacity = "0";
+                setTimeout(() => {
+                  splash.style.display = "none";
+                }, 500);
+              }, 200);
+            }).catch((message) => {
+              clearInterval(initTimer);
+              loadingText.textContent = "ERROR: " + message;
+            });
+          };
+          script.onerror = () => {
+            clearInterval(initTimer);
+            loadingText.textContent = "ERROR: Failed to load Unity loader";
+          };
+          document.body.appendChild(script);
+        } catch (err) {
+          loadingText.textContent = "ERROR: " + err.message;
+        }
+      }
+
+      startGame();
     </script>
   </body>
 </html>
