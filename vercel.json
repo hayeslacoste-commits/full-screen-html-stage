@@ -1,4 +1,14 @@
 {
+  "rewrites": [
+    {
+      "source": "/games/fixed-game",
+      "destination": "/games/fixed-game/index.html"
+    },
+    {
+      "source": "/games/fixed-game/",
+      "destination": "/games/fixed-game/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/games/fixed-game/Build/(.*)\\.br$",
