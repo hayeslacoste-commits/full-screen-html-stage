@@ -1,0 +1,28 @@
+{
+  "headers": [
+    {
+      "source": "/games/fixed-game/Build/(.*)\\.br$",
+      "headers": [
+        { "key": "Content-Encoding", "value": "br" }
+      ]
+    },
+    {
+      "source": "/games/fixed-game/Build/(.*)\\.gz$",
+      "headers": [
+        { "key": "Content-Encoding", "value": "gzip" }
+      ]
+    },
+    {
+      "source": "/games/fixed-game/Build/(.*)\\.wasm(\\.br|\\.gz)?$",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" }
+      ]
+    },
+    {
+      "source": "/games/fixed-game/Build/(.*)\\.js(\\.br|\\.gz)?$",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript" }
+      ]
+    }
+  ]
+}
