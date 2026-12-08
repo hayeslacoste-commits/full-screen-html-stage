@@ -147,7 +147,7 @@
       var baseUrl = window.location.origin + "/games/fixed-game";
       var buildUrl = baseUrl + "/Build";
       var loaderUrl = buildUrl + "/game%20unityfixlag2.loader.js";
-      var config = {
+            var config = {
         dataUrl: buildUrl + "/game%20unityfixlag2.data",
         frameworkUrl: buildUrl + "/game%20unityfixlag2.framework.js",
         codeUrl: buildUrl + "/game%20unityfixlag2.wasm",
@@ -156,6 +156,11 @@
         productName: "Horrible Mechanic 2",
         productVersion: "1.0",
         showBanner: unityShowBanner,
+        devicePixelRatio: 1,
+        webglContextAttributes: {
+          preserveDrawingBuffer: false,
+          powerPreference: "high-performance"
+        }
       };
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
