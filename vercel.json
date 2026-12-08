@@ -1,12 +1,9 @@
 {
-  "rewrites": [
+  "redirects": [
     {
       "source": "/games/fixed-game",
-      "destination": "/games/fixed-game/index.html"
-    },
-    {
-      "source": "/games/fixed-game/",
-      "destination": "/games/fixed-game/index.html"
+      "destination": "/games/fixed-game/",
+      "permanent": false
     }
   ],
   "headers": [
