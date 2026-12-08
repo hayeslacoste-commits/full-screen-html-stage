@@ -70,7 +70,7 @@
         width: 0%;
         height: 100%;
         background: linear-gradient(90deg, #ff9900, #ffd000);
-        transition: width 0.15s ease-out;
+        transition: width 0.25s ease-out;
       }
 
       #loading-text {
@@ -99,7 +99,7 @@
         <div id="progress-container">
           <div id="progress-bar"></div>
         </div>
-        <div id="loading-text">Starting loader...</div>
+        <div id="loading-text">Loading... 0%</div>
       </div>
       <div id="unity-warning"></div>
     </div>
@@ -134,6 +134,16 @@
         updateBannerVisibility();
       }
 
+      var displayPct = 0;
+      var fakeTimer = setInterval(function () {
+        if (displayPct < 92) {
+          displayPct += Math.max(0.5, (92 - displayPct) * 0.04);
+          var rounded = Math.round(displayPct);
+          progressBar.style.width = rounded + "%";
+          loadingText.textContent = "Loading... " + rounded + "%";
+        }
+      }, 200);
+
       var baseUrl = window.location.origin + "/games/fixed-game";
       var buildUrl = baseUrl + "/Build";
       var loaderUrl = buildUrl + "/game%20unityfixlag2.loader.js";
@@ -155,20 +165,29 @@
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onerror = () => {
+        clearInterval(fakeTimer);
         loadingText.textContent = "Error: Could not load " + loaderUrl;
       };
       script.onload = () => {
-        loadingText.textContent = "Loading... 0%";
         createUnityInstance(canvas, config, (progress) => {
-          var pct = Math.round(100 * progress);
-          progressBar.style.width = pct + "%";
-          loadingText.textContent = "Loading... " + pct + "%";
+          var realPct = Math.round(100 * progress);
+          if (realPct > displayPct) {
+            displayPct = realPct;
+            progressBar.style.width = realPct + "%";
+            loadingText.textContent = "Loading... " + realPct + "%";
+          }
         }).then((unityInstance) => {
-          customSplash.classList.add("hidden");
+          clearInterval(fakeTimer);
+          progressBar.style.width = "100%";
+          loadingText.textContent = "Loading... 100%";
           setTimeout(() => {
-            customSplash.style.display = "none";
-          }, 450);
+            customSplash.classList.add("hidden");
+            setTimeout(() => {
+              customSplash.style.display = "none";
+            }, 400);
+          }, 200);
         }).catch((message) => {
+          clearInterval(fakeTimer);
           loadingText.textContent = "Load Error: " + message;
           console.error(message);
         });
